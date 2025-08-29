@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>滩涂检测系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="title">
+                    <i class="fas fa-water"></i>
+                    滩涂检测系统
+                </h1>
+                <p class="subtitle">基于深度学习的滩涂生态评估平台</p>
+            </div>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <main class="main-content">
+            <!-- 上传区域 -->
+            <section class="upload-section">
+                <div class="upload-card">
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-content">
+                            <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                            <h3>选择图片文件</h3>
+                            <p>点击选择或拖拽图片到此区域</p>
+                            <p class="file-info">支持 JPG、PNG、GIF、BMP 格式，最大 16MB</p>
+                        </div>
+                        <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                    </div>
+                </div>
+            </section>
+
+            <!-- 图片预览区域 -->
+            <section class="preview-section" id="previewCard" style="display: none;">
+                <div class="preview-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-image"></i>
+                        图片预览
+                    </h3>
+                    <div class="image-container">
+                        <img id="previewImage" src="" alt="预览图片">
+                        <div class="image-info" id="imageInfo"></div>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="startEvaluation">
+                            <i class="fas fa-brain"></i>
+                            开始评估
+                        </button>
+                        <button class="btn btn-secondary" id="clearImage">
+                            <i class="fas fa-redo"></i>
+                            重新选择
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 处理过程可视化 -->
+            <section class="processing-section" id="processingCard" style="display: none;">
+                <div class="processing-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-cogs"></i>
+                        CNN处理过程
+                    </h3>
+                    <div class="processing-steps" id="processingSteps">
+                        <div class="step" id="step1">
+                            <div class="step-header">
+                                <span class="step-number">1</span>
+                                <span class="step-title">图像预处理</span>
+                                <div class="step-status">
+                                    <i class="fas fa-spinner fa-spin" style="display: none;"></i>
+                                    <i class="fas fa-check" style="display: none;"></i>
+                                </div>
+                            </div>
+                            <div class="step-content">
+                                <p>调整图像尺寸，标准化像素值</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step" id="step2">
+                            <div class="step-header">
+                                <span class="step-number">2</span>
+                                <span class="step-title">卷积特征提取</span>
+                                <div class="step-status">
+                                    <i class="fas fa-spinner fa-spin" style="display: none;"></i>
+                                    <i class="fas fa-check" style="display: none;"></i>
+                                </div>
+                            </div>
+                            <div class="step-content">
+                                <p>通过多层卷积网络提取图像特征</p>
+                                <div class="feature-maps" id="featureMaps"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="step" id="step3">
+                            <div class="step-header">
+                                <span class="step-number">3</span>
+                                <span class="step-title">全连接分析</span>
+                                <div class="step-status">
+                                    <i class="fas fa-spinner fa-spin" style="display: none;"></i>
+                                    <i class="fas fa-check" style="display: none;"></i>
+                                </div>
+                            </div>
+                            <div class="step-content">
+                                <p>通过全连接层进行特征融合和分类</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step" id="step4">
+                            <div class="step-header">
+                                <span class="step-number">4</span>
+                                <span class="step-title">结果输出</span>
+                                <div class="step-status">
+                                    <i class="fas fa-spinner fa-spin" style="display: none;"></i>
+                                    <i class="fas fa-check" style="display: none;"></i>
+                                </div>
+                            </div>
+                            <div class="step-content">
+                                <p>生成三维评分结果</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 结果展示区域 -->
+            <section class="results-section" id="resultsCard" style="display: none;">
+                <div class="results-card">
+                    <h3 class="section-title">
+                        <i class="fas fa-chart-bar"></i>
+                        检测结果
+                    </h3>
+                    
+                    <!-- 三维度评分 -->
+                    <div class="results-grid">
+                        <div class="result-item">
+                            <div class="result-icon">
+                                <i class="fas fa-leaf"></i>
+                            </div>
+                            <div class="result-content">
+                                <h4>生长情况</h4>
+                                <div class="score-display">
+                                    <span id="growth_conditionScore" class="score">0.0</span>
+                                    <span class="score-unit">分</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div id="growth_conditionProgress" class="progress-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="result-item">
+                            <div class="result-icon">
+                                <i class="fas fa-tint"></i>
+                            </div>
+                            <div class="result-content">
+                                <h4>聚集水平</h4>
+                                <div class="score-display">
+                                    <span id="aggregation_levelScore" class="score">0.0</span>
+                                    <span class="score-unit">分</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div id="aggregation_levelProgress" class="progress-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="result-item">
+                            <div class="result-icon">
+                                <i class="fas fa-mountain"></i>
+                            </div>
+                            <div class="result-content">
+                                <h4>坏死情况（集群中心）</h4>
+                                <div class="score-display">
+                                    <span id="necrosis_conditionScore" class="score">0.0</span>
+                                    <span class="score-unit">分</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div id="necrosis_conditionProgress" class="progress-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 综合评估 -->
+                    <div id="overallAssessment" class="overall-assessment">
+                        <h4><i class="fas fa-chart-line"></i> 综合评估</h4>
+                        <div class="assessment-content">
+                            正在生成评估报告...
+                        </div>
+                    </div>
+                    
+                    <!-- 操作按钮 -->
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" onclick="window.print()">
+                            <i class="fas fa-print"></i>
+                            打印报告
+                        </button>
+                        <button class="btn btn-primary" onclick="location.reload()">
+                            <i class="fas fa-redo"></i>
+                            重新检测
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 加载提示 -->
+        <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+            <div class="loading-content">
+                <div class="loading-spinner"></div>
+                <p class="loading-text">正在分析图片，请稍候...</p>
+            </div>
+        </div>
+
+        <!-- 错误提示 -->
+        <div class="error-toast" id="errorToast" style="display: none;">
+            <div class="error-content">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span class="error-message"></span>
+                <button class="error-close" onclick="hideError()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 成功提示 -->
+        <div class="success-toast" id="successToast" style="display: none;">
+            <div class="success-content">
+                <i class="fas fa-check-circle"></i>
+                <span class="success-message"></span>
+                <button class="success-close" onclick="hideSuccess()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 滩涂检测系统. 基于深度学习技术开发  from 上海交通大学 zhouzhan.</p>
+            <div class="footer-links">
+                <a href="#" onclick="showModelInfo()">模型信息</a>
+                <a href="#" onclick="showHelp()">使用帮助</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 模型信息弹窗 -->
+    <div class="modal" id="modelInfoModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>模型信息</h3>
+                <button class="modal-close" onclick="closeModal('modelInfoModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modelInfoContent">
+                <p>正在加载模型信息...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
